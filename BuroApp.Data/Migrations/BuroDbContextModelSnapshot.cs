@@ -16,7 +16,7 @@ partial class BuroDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212143204_AddExpenses";
+    public override string LastMigrationId => "20261212195544_AddCaseEvents";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -75,6 +75,63 @@ partial class BuroDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Users");
+            });
+
+        modelBuilder.Entity("BuroApp.Core.Entities.CaseEvent", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("CaseFileId")
+                    .HasColumnType("int");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("CreatedByUserId")
+                    .HasColumnType("int");
+
+                b.Property<DateOnly>("EventDate")
+                    .HasColumnType("date");
+
+                b.Property<TimeOnly?>("EventTime")
+                    .HasColumnType("time");
+
+                b.Property<bool>("IsCompleted")
+                    .HasColumnType("bit");
+
+                b.Property<string>("Notes")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(250)
+                    .HasColumnType("nvarchar(250)");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<byte[]>("Version")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("rowversion");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CaseFileId");
+
+                b.HasIndex("CreatedByUserId");
+
+                b.ToTable("CaseEvents");
             });
 
         modelBuilder.Entity("BuroApp.Core.Entities.CaseFile", b =>
@@ -413,6 +470,25 @@ partial class BuroDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("RecordedByUserId");
 
                 b.ToTable("Payments");
+            });
+
+        modelBuilder.Entity("BuroApp.Core.Entities.CaseEvent", b =>
+            {
+                b.HasOne("BuroApp.Core.Entities.CaseFile", "CaseFile")
+                    .WithMany()
+                    .HasForeignKey("CaseFileId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("BuroApp.Core.Entities.AppUser", "CreatedByUser")
+                    .WithMany()
+                    .HasForeignKey("CreatedByUserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("CaseFile");
+
+                b.Navigation("CreatedByUser");
             });
 
         modelBuilder.Entity("BuroApp.Core.Entities.CaseFile", b =>

@@ -14,9 +14,10 @@ public partial class CasesView : UserControl
     {
         InitializeComponent();
         FeeButton.Visibility = Permissions.CanViewAccounting(App.CurrentUser!.Role) ? Visibility.Visible : Visibility.Collapsed;
-    Loaded += async (_, _) => await LoadAsync();
-    ExpenseButton.Visibility = Permissions.CanViewAccounting(App.CurrentUser!.Role) ? Visibility.Visible : Visibility.Collapsed;
-        
+        Loaded += async (_, _) => await LoadAsync();
+        ExpenseButton.Visibility = Permissions.CanViewAccounting(App.CurrentUser!.Role) ? Visibility.Visible : Visibility.Collapsed;
+        EventsButton.Visibility = Visibility.Visible;
+
     }
 
     private async Task LoadAsync()
@@ -68,56 +69,65 @@ public partial class CasesView : UserControl
 
     private async void Edit_Click(object sender, RoutedEventArgs e)
     {
-    if (Grid.SelectedItem is not CaseFile c) return;
-    if (new CaseEditWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog() == true)
-        await LoadAsync();
-}
+        if (Grid.SelectedItem is not CaseFile c) return;
+        if (new CaseEditWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog() == true)
+            await LoadAsync();
+    }
 
-private void Fee_Click(object sender, RoutedEventArgs e)
-{
-    if (Grid.SelectedItem is not CaseFile c)
+    private void Fee_Click(object sender, RoutedEventArgs e)
     {
-        MessageBox.Show("Önce bir dosya seçin.");
-        return;
+        if (Grid.SelectedItem is not CaseFile c)
+        {
+            MessageBox.Show("Önce bir dosya seçin.");
+            return;
+        }
+        new FeeAgreementWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog();
     }
-    new FeeAgreementWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog();
-}
 
-private void Expense_Click(object sender, RoutedEventArgs e)
-{
-    if (Grid.SelectedItem is not CaseFile c)
+    private void Expense_Click(object sender, RoutedEventArgs e)
     {
-        MessageBox.Show("Önce bir dosya seçin.");
-        return;
+        if (Grid.SelectedItem is not CaseFile c)
+        {
+            MessageBox.Show("Önce bir dosya seçin.");
+            return;
+        }
+        new ExpensesWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog();
     }
-    new ExpensesWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog();
-}
+    private void Events_Click(object sender, RoutedEventArgs e)
+    {
+        if (Grid.SelectedItem is not CaseFile c)
+        {
+            MessageBox.Show("Önce bir dosya seçin.");
+            return;
+        }
+        new CaseEventsWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog();
+    }
 
-private async void Deactivate_Click(object sender, RoutedEventArgs e)
-{
-    if (Grid.SelectedItem is not Client c) return;
-    if (!Permissions.CanEditAccounting(App.CurrentUser!.Role) && App.CurrentUser.Role != UserRole.PartnerLawyer)
+    private async void Deactivate_Click(object sender, RoutedEventArgs e)
     {
-        MessageBox.Show("Bu işlem için yetkiniz yok.");
-        return;
-    }
-    if (MessageBox.Show($"{c.FullName} pasifleştirilsin mi? Geçmiş kayıtları etkilenmez, sadece yeni dosya açarken listede görünmez.",
-        "Onay", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+        if (Grid.SelectedItem is not Client c) return;
+        if (!Permissions.CanEditAccounting(App.CurrentUser!.Role) && App.CurrentUser.Role != UserRole.PartnerLawyer)
+        {
+            MessageBox.Show("Bu işlem için yetkiniz yok.");
+            return;
+        }
+        if (MessageBox.Show($"{c.FullName} pasifleştirilsin mi? Geçmiş kayıtları etkilenmez, sadece yeni dosya açarken listede görünmez.",
+            "Onay", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
 
-    try
-    {
-        using var db = App.CreateDb();
-        var entity = await db.Clients.FindAsync(c.Id);
-        if (entity == null) return;
-        entity.IsActive = false;
-        entity.UpdatedAt = DateTime.UtcNow;
-        await db.SaveChangesAsync();
-        await LoadAsync();
+        try
+        {
+            using var db = App.CreateDb();
+            var entity = await db.Clients.FindAsync(c.Id);
+            if (entity == null) return;
+            entity.IsActive = false;
+            entity.UpdatedAt = DateTime.UtcNow;
+            await db.SaveChangesAsync();
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("İşlem başarısız: " + ex.Message);
+        }
     }
-    catch (Exception ex)
-    {
-        MessageBox.Show("İşlem başarısız: " + ex.Message);
-    }
-}
 
 }

@@ -51,29 +51,36 @@ public static class Labels
         InstallmentStatus i => i switch
         {
             InstallmentStatus.Pending => "Bekliyor",
-    InstallmentStatus.Partial => "Kısmi Ödendi",
-    InstallmentStatus.Paid => "Ödendi",
-    InstallmentStatus.Overdue => "Gecikmiş",
-    _ => i.ToString()
+            InstallmentStatus.Partial => "Kısmi Ödendi",
+            InstallmentStatus.Paid => "Ödendi",
+            InstallmentStatus.Overdue => "Gecikmiş",
+            _ => i.ToString()
         },
         PaymentMethod m => m switch
-{
-    PaymentMethod.Cash => "Nakit",
-    PaymentMethod.BankTransfer => "Havale/EFT",
-    PaymentMethod.CreditCard => "Kredi Kartı",
-    PaymentMethod.Check => "Çek",
-    PaymentMethod.Other => "Diğer",
-    _ => m.ToString()
-},
-ExpenseType x => x switch
-{
-    ExpenseType.CourtFee => "Harç",
-    ExpenseType.Notification => "Tebligat",
-    ExpenseType.ExpertFee => "Bilirkişi Ücreti",
-    ExpenseType.Travel => "Yol/Seyahat",
-    ExpenseType.Other => "Diğer",
-    _ => x.ToString()
-},
+        {
+            PaymentMethod.Cash => "Nakit",
+            PaymentMethod.BankTransfer => "Havale/EFT",
+            PaymentMethod.CreditCard => "Kredi Kartı",
+            PaymentMethod.Check => "Çek",
+            PaymentMethod.Other => "Diğer",
+            _ => m.ToString()
+        },
+        ExpenseType x => x switch
+        {
+            ExpenseType.CourtFee => "Harç",
+            ExpenseType.Notification => "Tebligat",
+            ExpenseType.ExpertFee => "Bilirkişi Ücreti",
+            ExpenseType.Travel => "Yol/Seyahat",
+            ExpenseType.Other => "Diğer",
+            _ => x.ToString()
+        },
+        CaseEventType ce => ce switch
+        {
+            CaseEventType.Hearing => "Duruşma",
+            CaseEventType.Deadline => "Süre",
+            CaseEventType.Other => "Diğer",
+            _ => ce.ToString()
+        },
 
 
         _ => value.ToString()

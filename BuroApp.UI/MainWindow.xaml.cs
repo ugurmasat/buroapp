@@ -24,6 +24,8 @@ public partial class MainWindow : Window
 
     private void CasesButton_Click(object sender, RoutedEventArgs e)
         => ContentArea.Content = new CasesView();
+    private void CalendarButton_Click(object sender, RoutedEventArgs e)
+=> ContentArea.Content = new CalendarView();
     private void AccountingButton_Click(object sender, RoutedEventArgs e)
 => ContentArea.Content = new ReportsView();
 
