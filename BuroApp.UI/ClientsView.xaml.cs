@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using BuroApp.Core.Entities;
 using Microsoft.EntityFrameworkCore;
+using BuroApp.Core;
 
 namespace BuroApp.UI;
 
@@ -10,7 +11,8 @@ public partial class ClientsView : UserControl
     public ClientsView()
     {
         InitializeComponent();
-        Loaded += async (_, _) => await LoadAsync();
+        LedgerButton.Visibility = Permissions.CanViewAccounting(App.CurrentUser!.Role) ? Visibility.Visible : Visibility.Collapsed;
+    Loaded += async (_, _) => await LoadAsync();
     }
 
     private async Task LoadAsync()
@@ -49,4 +51,13 @@ public partial class ClientsView : UserControl
         if (new ClientEditWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog() == true)
             await LoadAsync();
     }
+    private void Ledger_Click(object sender, RoutedEventArgs e)
+{
+    if (Grid.SelectedItem is not Client c)
+    {
+        MessageBox.Show("Önce bir müvekkil seçin.");
+        return;
+    }
+    new ClientLedgerWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog();
+}
 }

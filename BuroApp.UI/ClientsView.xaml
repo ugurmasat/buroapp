@@ -7,6 +7,8 @@
                     Margin="10,0,0,0" Click="New_Click"/>
             <Button DockPanel.Dock="Right" Content="Düzenle" Width="80" Height="30"
                     Margin="10,0,0,0" Click="Edit_Click"/>
+                    <Button DockPanel.Dock="Right" Name="LedgerButton" Content="Cari Hesap" Width="100" Height="30"
+        Margin="10,0,0,0" Click="Ledger_Click"/>
             <TextBox Name="SearchBox" Height="30" VerticalContentAlignment="Center"
                      TextChanged="SearchBox_TextChanged"/>
         </DockPanel>

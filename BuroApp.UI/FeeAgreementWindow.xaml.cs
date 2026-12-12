@@ -43,7 +43,7 @@ public partial class FeeAgreementWindow : Window
                 FeeTypeBox.SelectedItem = FeeType.Fixed;
                 VatBox.Text = "20";
                 SignedPicker.SelectedDate = DateTime.Today;
-                NewInstallmentPanel.Visibility = Visibility.Visible;
+                InstallmentCountPanelFixed.Visibility = Visibility.Visible;
             }
             else
             {
@@ -54,7 +54,7 @@ public partial class FeeAgreementWindow : Window
                 VatBox.Text = _agreement.VatRate.ToString(CultureInfo.InvariantCulture);
                 SignedPicker.SelectedDate = _agreement.SignedDate.ToDateTime(TimeOnly.MinValue);
                 NotesBox.Text = _agreement.Notes;
-                NewInstallmentPanel.Visibility = Visibility.Collapsed;
+                InstallmentCountPanelFixed.Visibility = Visibility.Collapsed;
 
                 await RefreshInstallmentsAsync();
                 UpdateTotalText();
@@ -146,6 +146,29 @@ public partial class FeeAgreementWindow : Window
             await LoadPaymentsAsync();
         }
     }
+    private void PaymentsGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    => DeletePaymentButton.IsEnabled = _canEdit && PaymentsGrid.SelectedItem is Payment;
+
+    private async void DeletePayment_Click(object sender, RoutedEventArgs e)
+    {
+        if (_db == null || PaymentsGrid.SelectedItem is not Payment p) return;
+        if (MessageBox.Show($"{p.Amount:N2} TL tutarındaki tahsilat silinsin mi? Bu işlem geri alınamaz.",
+            "Onay", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+
+        try
+        {
+            var entity = await _db.Payments.FindAsync(p.Id);
+            if (entity == null) return;
+            _db.Payments.Remove(entity);
+            await _db.SaveChangesAsync();
+            await RefreshInstallmentsAsync();
+            await LoadPaymentsAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorText.Text = "Silinemedi: " + ex.Message;
+        }
+    }
 
     private async void Save_Click(object sender, RoutedEventArgs e)
     {
@@ -230,7 +253,7 @@ public partial class FeeAgreementWindow : Window
 
             await _db.SaveChangesAsync();
             UpdateTotalText();
-            NewInstallmentPanel.Visibility = Visibility.Collapsed;
+            InstallmentCountPanelFixed.Visibility = Visibility.Collapsed;
             await RefreshInstallmentsAsync();
             MessageBox.Show("Kaydedildi.");
         }
