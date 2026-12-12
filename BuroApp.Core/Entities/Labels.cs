@@ -65,6 +65,17 @@ public static class Labels
     PaymentMethod.Other => "Diğer",
     _ => m.ToString()
 },
+ExpenseType x => x switch
+{
+    ExpenseType.CourtFee => "Harç",
+    ExpenseType.Notification => "Tebligat",
+    ExpenseType.ExpertFee => "Bilirkişi Ücreti",
+    ExpenseType.Travel => "Yol/Seyahat",
+    ExpenseType.Other => "Diğer",
+    _ => x.ToString()
+},
+
+
         _ => value.ToString()
     };
 }

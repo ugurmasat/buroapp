@@ -9,6 +9,8 @@
                     Margin="10,0,0,0" Click="Edit_Click"/>
                     <Button DockPanel.Dock="Right" Name="FeeButton" Content="Vekalet Ücreti" Width="110" Height="30"
         Margin="10,0,0,0" Click="Fee_Click"/>
+        <Button DockPanel.Dock="Right" Name="ExpenseButton" Content="Masraflar" Width="100" Height="30"
+        Margin="10,0,0,0" Click="Expense_Click"/>
             <CheckBox DockPanel.Dock="Right" Name="IncludeClosedBox" Content="Kapalı/arşiv dahil"
                       VerticalAlignment="Center" Margin="10,0,0,0"
                       Checked="Filter_Changed" Unchecked="Filter_Changed"/>

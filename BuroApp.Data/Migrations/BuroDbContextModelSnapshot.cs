@@ -16,7 +16,7 @@ partial class BuroDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212141925_AddPayments";
+    public override string LastMigrationId => "20261212143204_AddExpenses";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -205,6 +205,64 @@ partial class BuroDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Clients");
             });
 
+        modelBuilder.Entity("BuroApp.Core.Entities.Expense", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<decimal>("Amount")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<int>("CaseFileId")
+                    .HasColumnType("int");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Description")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateOnly>("ExpenseDate")
+                    .HasColumnType("date");
+
+                b.Property<bool>("IsReimbursed")
+                    .HasColumnType("bit");
+
+                b.Property<string>("ReceiptNo")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<int>("RecordedByUserId")
+                    .HasColumnType("int");
+
+                b.Property<DateOnly?>("ReimbursedDate")
+                    .HasColumnType("date");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<byte[]>("Version")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("rowversion");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CaseFileId");
+
+                b.HasIndex("RecordedByUserId");
+
+                b.ToTable("Expenses");
+            });
+
         modelBuilder.Entity("BuroApp.Core.Entities.FeeAgreement", b =>
             {
                 var id = b.Property<int>("Id")
@@ -373,6 +431,25 @@ partial class BuroDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Client");
 
                 b.Navigation("ResponsibleLawyer");
+            });
+
+        modelBuilder.Entity("BuroApp.Core.Entities.Expense", b =>
+            {
+                b.HasOne("BuroApp.Core.Entities.CaseFile", "CaseFile")
+                    .WithMany()
+                    .HasForeignKey("CaseFileId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("BuroApp.Core.Entities.AppUser", "RecordedByUser")
+                    .WithMany()
+                    .HasForeignKey("RecordedByUserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("CaseFile");
+
+                b.Navigation("RecordedByUser");
             });
 
         modelBuilder.Entity("BuroApp.Core.Entities.FeeAgreement", b =>

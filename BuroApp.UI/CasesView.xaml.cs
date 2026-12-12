@@ -15,6 +15,7 @@ public partial class CasesView : UserControl
         InitializeComponent();
         FeeButton.Visibility = Permissions.CanViewAccounting(App.CurrentUser!.Role) ? Visibility.Visible : Visibility.Collapsed;
     Loaded += async (_, _) => await LoadAsync();
+    ExpenseButton.Visibility = Permissions.CanViewAccounting(App.CurrentUser!.Role) ? Visibility.Visible : Visibility.Collapsed;
         
     }
 
@@ -80,6 +81,16 @@ private void Fee_Click(object sender, RoutedEventArgs e)
         return;
     }
     new FeeAgreementWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog();
+}
+
+private void Expense_Click(object sender, RoutedEventArgs e)
+{
+    if (Grid.SelectedItem is not CaseFile c)
+    {
+        MessageBox.Show("Önce bir dosya seçin.");
+        return;
+    }
+    new ExpensesWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog();
 }
 
 
