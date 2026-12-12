@@ -2,15 +2,20 @@ using System.Windows;
 using System.Windows.Controls;
 using BuroApp.Core.Entities;
 using Microsoft.EntityFrameworkCore;
+using BuroApp.Core;
 
 namespace BuroApp.UI;
 
 public partial class CasesView : UserControl
 {
     public CasesView()
+
+
     {
         InitializeComponent();
-        Loaded += async (_, _) => await LoadAsync();
+        FeeButton.Visibility = Permissions.CanViewAccounting(App.CurrentUser!.Role) ? Visibility.Visible : Visibility.Collapsed;
+    Loaded += async (_, _) => await LoadAsync();
+        
     }
 
     private async Task LoadAsync()
@@ -62,8 +67,21 @@ public partial class CasesView : UserControl
 
     private async void Edit_Click(object sender, RoutedEventArgs e)
     {
-        if (Grid.SelectedItem is not CaseFile c) return;
-        if (new CaseEditWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog() == true)
-            await LoadAsync();
+    if (Grid.SelectedItem is not CaseFile c) return;
+    if (new CaseEditWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog() == true)
+        await LoadAsync();
+}
+
+private void Fee_Click(object sender, RoutedEventArgs e)
+{
+    if (Grid.SelectedItem is not CaseFile c)
+    {
+        MessageBox.Show("Önce bir dosya seçin.");
+        return;
     }
+    new FeeAgreementWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog();
+}
+
+
+
 }

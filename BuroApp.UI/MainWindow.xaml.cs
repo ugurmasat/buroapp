@@ -11,7 +11,7 @@ public partial class MainWindow : Window
         var me = App.CurrentUser!;
         UserText.Text = $"{me.FullName}\n({Labels.Of(me.Role)})";
 
-        AccountingButton.Visibility = Permissions.CanSeeAccounting(me.Role)
+        AccountingButton.Visibility = Permissions.CanViewAccounting(me.Role)
             ? Visibility.Visible : Visibility.Collapsed;
         UsersButton.Visibility = Permissions.CanManageUsers(me.Role)
             ? Visibility.Visible : Visibility.Collapsed;

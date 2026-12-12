@@ -11,6 +11,8 @@ public class BuroDbContext : DbContext
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<Client> Clients => Set<Client>();
     public DbSet<CaseFile> Cases => Set<CaseFile>();
+    public DbSet<FeeAgreement> FeeAgreements => Set<FeeAgreement>();
+public DbSet<Installment> Installments => Set<Installment>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -48,6 +50,26 @@ public class BuroDbContext : DbContext
             e.HasOne(x => x.ResponsibleLawyer).WithMany()
                 .HasForeignKey(x => x.ResponsibleLawyerId).OnDelete(DeleteBehavior.Restrict);
         });
+        b.Entity<FeeAgreement>(e =>
+{
+    e.Property(x => x.FeeType).HasConversion<string>().HasMaxLength(20);
+    e.Property(x => x.FixedAmount).HasColumnType("decimal(18,2)");
+    e.Property(x => x.PercentageRate).HasColumnType("decimal(9,4)");
+    e.Property(x => x.CaseValue).HasColumnType("decimal(18,2)");
+    e.Property(x => x.VatRate).HasColumnType("decimal(5,2)");
+    e.Ignore(x => x.CalculatedTotal);
+    e.Ignore(x => x.TotalWithVat);
+    e.HasOne(x => x.CaseFile).WithMany()
+        .HasForeignKey(x => x.CaseFileId).OnDelete(DeleteBehavior.Restrict);
+});
+
+b.Entity<Installment>(e =>
+{
+    e.Property(x => x.Amount).HasColumnType("decimal(18,2)");
+    e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+    e.HasOne(x => x.FeeAgreement).WithMany(f => f.Installments)
+        .HasForeignKey(x => x.FeeAgreementId).OnDelete(DeleteBehavior.Cascade);
+});
     }
 }
 
