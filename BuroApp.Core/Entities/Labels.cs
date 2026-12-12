@@ -51,10 +51,20 @@ public static class Labels
         InstallmentStatus i => i switch
         {
             InstallmentStatus.Pending => "Bekliyor",
-            InstallmentStatus.Paid => "Ödendi",
-            InstallmentStatus.Overdue => "Gecikmiş",
-            _ => i.ToString()
+    InstallmentStatus.Partial => "Kısmi Ödendi",
+    InstallmentStatus.Paid => "Ödendi",
+    InstallmentStatus.Overdue => "Gecikmiş",
+    _ => i.ToString()
         },
+        PaymentMethod m => m switch
+{
+    PaymentMethod.Cash => "Nakit",
+    PaymentMethod.BankTransfer => "Havale/EFT",
+    PaymentMethod.CreditCard => "Kredi Kartı",
+    PaymentMethod.Check => "Çek",
+    PaymentMethod.Other => "Diğer",
+    _ => m.ToString()
+},
         _ => value.ToString()
     };
 }

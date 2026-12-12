@@ -16,7 +16,7 @@ partial class BuroDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212134847_AddFeeAgreements";
+    public override string LastMigrationId => "20261212141925_AddPayments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -305,6 +305,58 @@ partial class BuroDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Installments");
             });
 
+        modelBuilder.Entity("BuroApp.Core.Entities.Payment", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<decimal>("Amount")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("InstallmentId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Method")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<string>("Notes")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateOnly>("PaymentDate")
+                    .HasColumnType("date");
+
+                b.Property<string>("ReceiptNo")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<int>("RecordedByUserId")
+                    .HasColumnType("int");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<byte[]>("Version")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("rowversion");
+
+                b.HasKey("Id");
+
+                b.HasIndex("InstallmentId");
+
+                b.HasIndex("RecordedByUserId");
+
+                b.ToTable("Payments");
+            });
+
         modelBuilder.Entity("BuroApp.Core.Entities.CaseFile", b =>
             {
                 b.HasOne("BuroApp.Core.Entities.Client", "Client")
@@ -345,6 +397,25 @@ partial class BuroDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("FeeAgreement");
             });
 
+        modelBuilder.Entity("BuroApp.Core.Entities.Payment", b =>
+            {
+                b.HasOne("BuroApp.Core.Entities.Installment", "Installment")
+                    .WithMany("Payments")
+                    .HasForeignKey("InstallmentId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("BuroApp.Core.Entities.AppUser", "RecordedByUser")
+                    .WithMany()
+                    .HasForeignKey("RecordedByUserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Installment");
+
+                b.Navigation("RecordedByUser");
+            });
+
         modelBuilder.Entity("BuroApp.Core.Entities.Client", b =>
             {
                 b.Navigation("Cases");
@@ -353,6 +424,11 @@ partial class BuroDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("BuroApp.Core.Entities.FeeAgreement", b =>
             {
                 b.Navigation("Installments");
+            });
+
+        modelBuilder.Entity("BuroApp.Core.Entities.Installment", b =>
+            {
+                b.Navigation("Payments");
             });
 #pragma warning restore 612, 618
     }

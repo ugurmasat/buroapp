@@ -9,4 +9,5 @@ public class Installment : BaseEntity
     public decimal Amount { get; set; }          // KDV dahil tutar
     public DateOnly DueDate { get; set; }
     public InstallmentStatus Status { get; set; } = InstallmentStatus.Pending;
+    public List<Payment> Payments { get; set; } = new();
 }

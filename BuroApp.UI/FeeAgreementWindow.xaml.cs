@@ -55,13 +55,14 @@ public partial class FeeAgreementWindow : Window
                 SignedPicker.SelectedDate = _agreement.SignedDate.ToDateTime(TimeOnly.MinValue);
                 NotesBox.Text = _agreement.Notes;
                 NewInstallmentPanel.Visibility = Visibility.Collapsed;
-                InstallmentsGrid.ItemsSource = _agreement.Installments.OrderBy(i => i.InstallmentNo).ToList();
+
+                await RefreshInstallmentsAsync();
                 UpdateTotalText();
             }
 
             UpdatePanels();
             SaveButton.Visibility = _canEdit ? Visibility.Visible : Visibility.Collapsed;
-            if (!_canEdit) RootPanel.IsEnabled = false; // Kapat (X) her zaman çalışır
+            if (!_canEdit) RootPanel.IsEnabled = false;
         }
         catch (Exception ex)
         {
@@ -82,6 +83,68 @@ public partial class FeeAgreementWindow : Window
     {
         if (_agreement == null) return;
         TotalText.Text = $"Toplam: {_agreement.CalculatedTotal:N2} TL  —  KDV Dahil: {_agreement.TotalWithVat:N2} TL";
+    }
+
+    // Her taksitin durumunu, o taksite yapılan tahsilatların toplamına göre yeniden hesaplar
+    private async Task RefreshInstallmentsAsync()
+    {
+        if (_db == null || _agreement == null) return;
+
+        foreach (var inst in _agreement.Installments)
+        {
+            var paid = await _db.Payments.AsNoTracking()
+                .Where(p => p.InstallmentId == inst.Id)
+                .SumAsync(p => (decimal?)p.Amount) ?? 0;
+
+            inst.Status = paid >= inst.Amount ? InstallmentStatus.Paid
+                : paid > 0 ? InstallmentStatus.Partial
+                : inst.DueDate < DateOnly.FromDateTime(DateTime.Today) ? InstallmentStatus.Overdue
+                : InstallmentStatus.Pending;
+        }
+        await _db.SaveChangesAsync();
+
+        InstallmentsGrid.ItemsSource = null;
+        InstallmentsGrid.ItemsSource = _agreement.Installments.OrderBy(i => i.InstallmentNo).ToList();
+    }
+
+    private async void InstallmentsGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        => await LoadPaymentsAsync();
+
+    private async Task LoadPaymentsAsync()
+    {
+        AddPaymentButton.IsEnabled = _canEdit && InstallmentsGrid.SelectedItem is Installment;
+
+        if (_db == null || InstallmentsGrid.SelectedItem is not Installment inst)
+        {
+            PaymentsGrid.ItemsSource = null;
+            return;
+        }
+
+        PaymentsGrid.ItemsSource = await _db.Payments.AsNoTracking()
+            .Include(p => p.RecordedByUser)
+            .Where(p => p.InstallmentId == inst.Id)
+            .OrderBy(p => p.PaymentDate).ToListAsync();
+    }
+
+    private async Task<decimal> GetRemainingAsync(int installmentId, decimal amount)
+    {
+        if (_db == null) return amount;
+        var paid = await _db.Payments.AsNoTracking()
+            .Where(p => p.InstallmentId == installmentId)
+            .SumAsync(p => (decimal?)p.Amount) ?? 0;
+        return amount - paid;
+    }
+
+    private async void AddPayment_Click(object sender, RoutedEventArgs e)
+    {
+        if (InstallmentsGrid.SelectedItem is not Installment inst) return;
+
+        var remaining = await GetRemainingAsync(inst.Id, inst.Amount);
+        if (new PaymentEditWindow(inst.Id, remaining) { Owner = this }.ShowDialog() == true)
+        {
+            await RefreshInstallmentsAsync();
+            await LoadPaymentsAsync();
+        }
     }
 
     private async void Save_Click(object sender, RoutedEventArgs e)
@@ -167,8 +230,8 @@ public partial class FeeAgreementWindow : Window
 
             await _db.SaveChangesAsync();
             UpdateTotalText();
-            InstallmentsGrid.ItemsSource = _agreement.Installments.OrderBy(i => i.InstallmentNo).ToList();
             NewInstallmentPanel.Visibility = Visibility.Collapsed;
+            await RefreshInstallmentsAsync();
             MessageBox.Show("Kaydedildi.");
         }
         catch (DbUpdateConcurrencyException)
@@ -178,25 +241,6 @@ public partial class FeeAgreementWindow : Window
         catch (Exception ex)
         {
             ErrorText.Text = "Kaydedilemedi: " + ex.Message;
-        }
-    }
-
-    private async void MarkPaid_Click(object sender, RoutedEventArgs e) => await SetStatus(InstallmentStatus.Paid);
-    private async void MarkPending_Click(object sender, RoutedEventArgs e) => await SetStatus(InstallmentStatus.Pending);
-
-    private async Task SetStatus(InstallmentStatus status)
-    {
-        if (_db == null || InstallmentsGrid.SelectedItem is not Installment inst) return;
-        try
-        {
-            inst.Status = status;
-            inst.UpdatedAt = DateTime.UtcNow;
-            await _db.SaveChangesAsync();
-            InstallmentsGrid.Items.Refresh();
-        }
-        catch (Exception ex)
-        {
-            ErrorText.Text = "Güncellenemedi: " + ex.Message;
         }
     }
 }

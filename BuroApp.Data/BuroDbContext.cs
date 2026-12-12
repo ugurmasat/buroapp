@@ -12,6 +12,7 @@ public class BuroDbContext : DbContext
     public DbSet<Client> Clients => Set<Client>();
     public DbSet<CaseFile> Cases => Set<CaseFile>();
     public DbSet<FeeAgreement> FeeAgreements => Set<FeeAgreement>();
+    public DbSet<Payment> Payments => Set<Payment>();
 public DbSet<Installment> Installments => Set<Installment>();
 
     protected override void OnModelCreating(ModelBuilder b)
@@ -69,6 +70,16 @@ b.Entity<Installment>(e =>
     e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
     e.HasOne(x => x.FeeAgreement).WithMany(f => f.Installments)
         .HasForeignKey(x => x.FeeAgreementId).OnDelete(DeleteBehavior.Cascade);
+});
+
+b.Entity<Payment>(e =>
+{
+    e.Property(x => x.Amount).HasColumnType("decimal(18,2)");
+    e.Property(x => x.Method).HasConversion<string>().HasMaxLength(20);
+    e.HasOne(x => x.Installment).WithMany(i => i.Payments)
+        .HasForeignKey(x => x.InstallmentId).OnDelete(DeleteBehavior.Restrict);
+    e.HasOne(x => x.RecordedByUser).WithMany()
+        .HasForeignKey(x => x.RecordedByUserId).OnDelete(DeleteBehavior.Restrict);
 });
     }
 }
