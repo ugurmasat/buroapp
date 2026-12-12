@@ -1,0 +1,47 @@
+using BuroApp.Core.Entities;
+
+namespace BuroApp.Core;
+
+public static class Labels
+{
+    public static string Of(Enum value) => value switch
+    {
+        UserRole r => r switch
+        {
+            UserRole.PartnerLawyer => "Ortak Avukat",
+            UserRole.Lawyer => "Avukat",
+            UserRole.Secretary => "Sekreter",
+            UserRole.Intern => "Stajyer",
+            UserRole.Accountant => "Muhasebe",
+            _ => r.ToString()
+        },
+        ClientType t => t switch
+        {
+            ClientType.Individual => "Gerçek Kişi",
+            ClientType.Company => "Tüzel Kişi",
+            _ => t.ToString()
+        },
+        CaseStatus s => s switch
+        {
+            CaseStatus.Open => "Açık",
+            CaseStatus.Pending => "Beklemede",
+            CaseStatus.Appeal => "İstinaf/Temyiz",
+            CaseStatus.Closed => "Kapalı",
+            CaseStatus.Archived => "Arşiv",
+            _ => s.ToString()
+        },
+        CaseType c => c switch
+        {
+            CaseType.Civil => "Hukuk",
+            CaseType.Criminal => "Ceza",
+            CaseType.Enforcement => "İcra",
+            CaseType.Administrative => "İdare",
+            CaseType.Labor => "İş",
+            CaseType.Family => "Aile",
+            CaseType.Commercial => "Ticaret",
+            CaseType.Other => "Diğer",
+            _ => c.ToString()
+        },
+        _ => value.ToString()
+    };
+}

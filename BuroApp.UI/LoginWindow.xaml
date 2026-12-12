@@ -1,0 +1,21 @@
+<Window x:Class="BuroApp.UI.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Büro Uygulaması - Giriş" Height="330" Width="360"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize">
+    <StackPanel Margin="25">
+        <TextBlock Name="TitleText" Text="Giriş Yap" FontSize="20" FontWeight="Bold" Margin="0,0,0,15"/>
+
+        <TextBlock Name="NameLabel" Text="Ad Soyad" Visibility="Collapsed"/>
+        <TextBox Name="FullNameBox" Margin="0,2,0,8" Visibility="Collapsed"/>
+
+        <TextBlock Text="Kullanıcı adı"/>
+        <TextBox Name="UsernameBox" Margin="0,2,0,8"/>
+
+        <TextBlock Text="Şifre"/>
+        <PasswordBox Name="PasswordBox" Margin="0,2,0,8"/>
+
+        <TextBlock Name="ErrorText" Foreground="Red" Margin="0,0,0,8" TextWrapping="Wrap"/>
+        <Button Name="ActionButton" Content="Giriş" Height="32" IsDefault="True" Click="ActionButton_Click"/>
+    </StackPanel>
+</Window>

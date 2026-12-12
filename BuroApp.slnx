@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="BuroApp.Core/BuroApp.Core.csproj" />
+  <Project Path="BuroApp.Data/BuroApp.Data.csproj" />
+  <Project Path="BuroApp.UI/BuroApp.UI.csproj" />
+</Solution>

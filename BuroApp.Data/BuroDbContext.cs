@@ -1,0 +1,64 @@
+using BuroApp.Core.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Design;
+
+namespace BuroApp.Data;
+
+public class BuroDbContext : DbContext
+{
+    public BuroDbContext(DbContextOptions<BuroDbContext> options) : base(options) { }
+
+    public DbSet<AppUser> Users => Set<AppUser>();
+    public DbSet<Client> Clients => Set<Client>();
+    public DbSet<CaseFile> Cases => Set<CaseFile>();
+
+    protected override void OnModelCreating(ModelBuilder b)
+    {
+        // Eşzamanlı düzenleme kontrolü: tüm tablolarda Version = xmin
+        foreach (var entity in b.Model.GetEntityTypes()
+                     .Where(t => typeof(BaseEntity).IsAssignableFrom(t.ClrType)))
+        {
+            b.Entity(entity.ClrType).Property(nameof(BaseEntity.Version)).IsRowVersion();
+        }
+
+        b.Entity<AppUser>(e =>
+        {
+            e.HasIndex(x => x.Username).IsUnique();
+            e.Property(x => x.Username).HasMaxLength(50).IsRequired();
+            e.Property(x => x.FullName).HasMaxLength(150).IsRequired();
+            e.Property(x => x.Role).HasConversion<string>().HasMaxLength(30);
+        });
+
+        b.Entity<Client>(e =>
+        {
+            e.Property(x => x.FullName).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Type).HasConversion<string>().HasMaxLength(20);
+            e.HasIndex(x => x.FullName);
+        });
+
+        b.Entity<CaseFile>(e =>
+        {
+            e.HasIndex(x => x.FileNo).IsUnique();
+            e.Property(x => x.FileNo).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Title).HasMaxLength(250).IsRequired();
+            e.Property(x => x.CaseType).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.HasOne(x => x.Client).WithMany(c => c.Cases)
+                .HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.ResponsibleLawyer).WithMany()
+                .HasForeignKey(x => x.ResponsibleLawyerId).OnDelete(DeleteBehavior.Restrict);
+        });
+    }
+}
+
+// Sadece "dotnet ef" komutları için
+public class BuroDbContextFactory : IDesignTimeDbContextFactory<BuroDbContext>
+{
+    public BuroDbContext CreateDbContext(string[] args)
+    {
+        var cs = Environment.GetEnvironmentVariable("BURO_DB")
+                 ?? throw new InvalidOperationException("BURO_DB ortam değişkeni bulunamadı.");
+        var options = new DbContextOptionsBuilder<BuroDbContext>().UseSqlServer(cs).Options;
+        return new BuroDbContext(options);
+    }
+}

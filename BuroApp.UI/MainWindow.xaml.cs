@@ -1,0 +1,37 @@
+﻿using System.Windows;
+using BuroApp.Core;
+
+namespace BuroApp.UI;
+
+public partial class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+        var me = App.CurrentUser!;
+        UserText.Text = $"{me.FullName}\n({Labels.Of(me.Role)})";
+
+        AccountingButton.Visibility = Permissions.CanSeeAccounting(me.Role)
+            ? Visibility.Visible : Visibility.Collapsed;
+        UsersButton.Visibility = Permissions.CanManageUsers(me.Role)
+            ? Visibility.Visible : Visibility.Collapsed;
+
+        ContentArea.Content = new ClientsView();
+    }
+
+    private void ClientsButton_Click(object sender, RoutedEventArgs e)
+        => ContentArea.Content = new ClientsView();
+
+    private void CasesButton_Click(object sender, RoutedEventArgs e)
+        => ContentArea.Content = new CasesView();
+
+    private void UsersButton_Click(object sender, RoutedEventArgs e)
+        => ContentArea.Content = new UsersView();
+
+    private void Logout_Click(object sender, RoutedEventArgs e)
+    {
+        App.CurrentUser = null;
+        new LoginWindow().Show();
+        Close();
+    }
+}

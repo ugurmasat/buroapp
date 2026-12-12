@@ -1,0 +1,69 @@
+using System.Windows;
+using System.Windows.Controls;
+using BuroApp.Core.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace BuroApp.UI;
+
+public partial class CasesView : UserControl
+{
+    public CasesView()
+    {
+        InitializeComponent();
+        Loaded += async (_, _) => await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            using var db = App.CreateDb();
+            var me = App.CurrentUser!;
+
+            var q = db.Cases.AsNoTracking()
+                .Include(c => c.Client)
+                .Include(c => c.ResponsibleLawyer)
+                .AsQueryable();
+
+            // Gizli dosyalar: sadece ortak avukat ve sorumlu avukat görür
+            if (me.Role != UserRole.PartnerLawyer)
+                q = q.Where(c => !c.IsConfidential || c.ResponsibleLawyerId == me.Id);
+
+            if (IncludeClosedBox.IsChecked != true)
+                q = q.Where(c => c.Status != CaseStatus.Closed && c.Status != CaseStatus.Archived);
+
+            var text = SearchBox.Text?.Trim();
+            if (!string.IsNullOrEmpty(text))
+                q = q.Where(c => c.FileNo.Contains(text)
+                              || c.Title.Contains(text)
+                              || c.Client!.FullName.Contains(text)
+                              || (c.CaseNumber != null && c.CaseNumber.Contains(text))
+                              || (c.OpposingParty != null && c.OpposingParty.Contains(text)));
+
+            Grid.ItemsSource = await q.OrderByDescending(c => c.Id).ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Liste yüklenemedi: " + ex.Message);
+        }
+    }
+
+    private async void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+        => await LoadAsync();
+
+    private async void Filter_Changed(object sender, RoutedEventArgs e)
+        => await LoadAsync();
+
+    private async void New_Click(object sender, RoutedEventArgs e)
+    {
+        if (new CaseEditWindow(null) { Owner = Window.GetWindow(this) }.ShowDialog() == true)
+            await LoadAsync();
+    }
+
+    private async void Edit_Click(object sender, RoutedEventArgs e)
+    {
+        if (Grid.SelectedItem is not CaseFile c) return;
+        if (new CaseEditWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog() == true)
+            await LoadAsync();
+    }
+}

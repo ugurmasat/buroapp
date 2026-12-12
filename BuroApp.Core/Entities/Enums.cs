@@ -1,0 +1,6 @@
+namespace BuroApp.Core.Entities;
+
+public enum UserRole { PartnerLawyer, Lawyer, Secretary, Intern, Accountant }
+public enum ClientType { Individual, Company }
+public enum CaseStatus { Open, Pending, Appeal, Closed, Archived }
+public enum CaseType { Civil, Criminal, Enforcement, Administrative, Labor, Family, Commercial, Other }
