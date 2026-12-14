@@ -15,12 +15,13 @@ public partial class ExpenseEditWindow : Window
         TypeBox.ItemsSource = Enum.GetValues<ExpenseType>();
         TypeBox.SelectedItem = ExpenseType.CourtFee;
         DateBox.SelectedDate = DateTime.Today;
+        CurrencyInput.Attach(AmountBox);
     }
 
     private async void Save_Click(object sender, RoutedEventArgs e)
     {
         ErrorText.Text = "";
-        if (!decimal.TryParse(AmountBox.Text, NumberStyles.Any, CultureInfo.InvariantCulture, out var amount) || amount <= 0)
+        if (!CurrencyInput.TryParse(AmountBox.Text, out var amount) || amount <= 0)
         {
             ErrorText.Text = "Tutar geçerli olmalı.";
             return;

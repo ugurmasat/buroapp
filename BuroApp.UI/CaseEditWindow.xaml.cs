@@ -8,11 +8,13 @@ namespace BuroApp.UI;
 public partial class CaseEditWindow : Window
 {
     private readonly int? _id;
+    private readonly int? _presetClientId;
 
-    public CaseEditWindow(int? id)
+    public CaseEditWindow(int? id, int? presetClientId = null)
     {
         InitializeComponent();
         _id = id;
+        _presetClientId = presetClientId;
 
         CaseTypeBox.ItemsSource = Enum.GetValues<CaseType>();
         StatusBox.ItemsSource = Enum.GetValues<CaseStatus>();
@@ -33,6 +35,12 @@ public partial class CaseEditWindow : Window
 
             ClientBox.ItemsSource = await db.Clients.AsNoTracking()
                 .Where(c => c.IsActive).OrderBy(c => c.FullName).ToListAsync();
+
+            if (_id == null && _presetClientId.HasValue)
+            {
+                ClientBox.SelectedValue = _presetClientId.Value;
+                ClientBox.IsEnabled = false;
+            }
 
             var lawyers = await db.Users.AsNoTracking()
                 .Where(u => u.IsActive && (u.Role == UserRole.PartnerLawyer || u.Role == UserRole.Lawyer))

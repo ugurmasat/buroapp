@@ -1,96 +1,41 @@
 <UserControl x:Class="BuroApp.UI.CasesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <DockPanel>
-        <DockPanel DockPanel.Dock="Top"
-                   Margin="0,0,0,10">
-            <Button DockPanel.Dock="Right"
-                    Content="Yeni Dosya"
-                    Width="110"
-                    Height="30"
-                    Margin="10,0,0,0"
-                    Click="New_Click"/>
-            <Button DockPanel.Dock="Right"
-                    Content="Düzenle"
-                    Width="80"
-                    Height="30"
-                    Margin="10,0,0,0"
-                    Click="Edit_Click"/>
-            <Button DockPanel.Dock="Right"
-                    Content="Pasifleştir"
-                    Width="90"
-                    Height="30"
-                    Margin="10,0,0,0"
-                    Click="Deactivate_Click"/>
-            <Button DockPanel.Dock="Right"
-                    Name="FeeButton"
-                    Content="Vekalet Ücreti"
-                    Width="110"
-                    Height="30"
-                    Margin="10,0,0,0"
-                    Click="Fee_Click"/>
-            <Button DockPanel.Dock="Right"
-                    Name="ExpenseButton"
-                    Content="Masraflar"
-                    Width="100"
-                    Height="30"
-                    Margin="10,0,0,0"
-                    Click="Expense_Click"/>
-            <Button DockPanel.Dock="Right"
-                    Name="EventsButton"
-                    Content="Duruşma/Süre"
-                    Width="110"
-                    Height="30"
-                    Margin="10,0,0,0"
-                    Click="Events_Click"/>
-            <CheckBox DockPanel.Dock="Right"
-                      Name="IncludeClosedBox"
-                      Content="Kapalı/arşiv dahil"
-                      VerticalAlignment="Center"
-                      Margin="10,0,0,0"
-                      Checked="Filter_Changed"
-                      Unchecked="Filter_Changed"/>
-            <TextBox Name="SearchBox"
-                     Height="30"
-                     VerticalContentAlignment="Center"
-                     TextChanged="SearchBox_TextChanged"/>
-        </DockPanel>
+        <DockPanel>
+                <DockPanel DockPanel.Dock="Top"
+                                Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right"
+                                        Content="Dosyaları Görüntüle"
+                                        Width="140"
+                                        Height="30"
+                                Margin="10,0,0,0"
+                                        Click="Open_Click"/>
+                        <TextBox Name="SearchBox"
+                                        Height="30"
+                                        VerticalContentAlignment="Center"
+                                 TextChanged="SearchBox_TextChanged"/>
+                </DockPanel>
 
-        <DataGrid Name="Grid"
-                  AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  SelectionMode="Single"
-                  CanUserAddRows="False"
-                  MouseDoubleClick="Edit_Click">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Dosya No"
-                                    Binding="{Binding FileNo}"
-                                    Width="90"/>
-                <DataGridTextColumn Header="Müvekkil"
-                                    Binding="{Binding Client.FullName}"
-                                    Width="*"/>
-                <DataGridTextColumn Header="Konu"
-                                    Binding="{Binding Title}"
-                                    Width="2*"/>
-                <DataGridTextColumn Header="Tür"
-                                    Binding="{Binding CaseType, Converter={StaticResource EnumLabel}}"
-                                    Width="100"/>
-                <DataGridTextColumn Header="Durum"
-                                    Binding="{Binding Status, Converter={StaticResource EnumLabel}}"
-                                    Width="100"/>
-                <DataGridTextColumn Header="Mahkeme"
-                                    Binding="{Binding Court}"
-                                    Width="*"/>
-                <DataGridTextColumn Header="Esas No"
-                                    Binding="{Binding CaseNumber}"
-                                    Width="100"/>
-                <DataGridTextColumn Header="Sorumlu Avukat"
-                                    Binding="{Binding ResponsibleLawyer.FullName}"
-                                    Width="*"/>
-                <DataGridCheckBoxColumn Header="Gizli"
-                                        Binding="{Binding IsConfidential}"
-                                        Width="50"/>
-            </DataGrid.Columns>
-        </DataGrid>
-    </DockPanel>
+                <DataGrid Name="Grid"
+                                AutoGenerateColumns="False"
+                                IsReadOnly="True"
+                          SelectionMode="Single"
+                                CanUserAddRows="False"
+                          MouseDoubleClick="Open_Click">
+                        <DataGrid.Columns>
+                                <DataGridTextColumn Header="Ad / Unvan"
+                                                Binding="{Binding FullName}"
+                                                Width="2*"/>
+                                <DataGridTextColumn Header="Tür"
+                                                Binding="{Binding TypeLabel}"
+                                                Width="90"/>
+                                <DataGridTextColumn Header="Telefon"
+                                                Binding="{Binding Phone}"
+                                                Width="*"/>
+                                <DataGridTextColumn Header="Dosya Sayısı"
+                                                Binding="{Binding CaseCount}"
+                                                Width="100"/>
+                        </DataGrid.Columns>
+                </DataGrid>
+        </DockPanel>
 </UserControl>

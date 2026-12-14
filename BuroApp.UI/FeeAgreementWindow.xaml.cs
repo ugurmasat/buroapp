@@ -20,6 +20,8 @@ public partial class FeeAgreementWindow : Window
         InitializeComponent();
         _caseId = caseId;
         FeeTypeBox.ItemsSource = Enum.GetValues<FeeType>();
+        CurrencyInput.Attach(FixedAmountBox);
+        CurrencyInput.Attach(CaseValueBox);
         Loaded += async (_, _) => await LoadAsync();
         Closed += (_, _) => _db?.Dispose();
     }
@@ -48,8 +50,8 @@ public partial class FeeAgreementWindow : Window
             else
             {
                 FeeTypeBox.SelectedItem = _agreement.FeeType;
-                FixedAmountBox.Text = _agreement.FixedAmount?.ToString(CultureInfo.InvariantCulture);
-                CaseValueBox.Text = _agreement.CaseValue?.ToString(CultureInfo.InvariantCulture);
+                FixedAmountBox.Text = _agreement.FixedAmount.HasValue ? CurrencyInput.Format(_agreement.FixedAmount.Value) : "";
+                CaseValueBox.Text = _agreement.CaseValue.HasValue ? CurrencyInput.Format(_agreement.CaseValue.Value) : "";
                 PercentageBox.Text = _agreement.PercentageRate?.ToString(CultureInfo.InvariantCulture);
                 VatBox.Text = _agreement.VatRate.ToString(CultureInfo.InvariantCulture);
                 SignedPicker.SelectedDate = _agreement.SignedDate.ToDateTime(TimeOnly.MinValue);
@@ -186,7 +188,7 @@ public partial class FeeAgreementWindow : Window
 
         if (feeType == FeeType.Fixed)
         {
-            if (!decimal.TryParse(FixedAmountBox.Text, NumberStyles.Any, CultureInfo.InvariantCulture, out var fa) || fa <= 0)
+            if (!CurrencyInput.TryParse(FixedAmountBox.Text, out var fa) || fa <= 0)
             {
                 ErrorText.Text = "Sabit tutar geçersiz.";
                 return;
@@ -195,7 +197,7 @@ public partial class FeeAgreementWindow : Window
         }
         else
         {
-            if (!decimal.TryParse(CaseValueBox.Text, NumberStyles.Any, CultureInfo.InvariantCulture, out var cv) || cv <= 0
+            if (!CurrencyInput.TryParse(CaseValueBox.Text, out var cv) || cv <= 0
                 || !decimal.TryParse(PercentageBox.Text, NumberStyles.Any, CultureInfo.InvariantCulture, out var pr) || pr <= 0)
             {
                 ErrorText.Text = "Dava değeri ve oran geçerli olmalı.";

@@ -16,7 +16,7 @@ public partial class MainWindow : Window
         UsersButton.Visibility = Permissions.CanManageUsers(me.Role)
             ? Visibility.Visible : Visibility.Collapsed;
 
-        ContentArea.Content = new ClientsView();
+        ContentArea.Content = new DashboardView();
     }
 
     private void ClientsButton_Click(object sender, RoutedEventArgs e)
@@ -31,6 +31,8 @@ public partial class MainWindow : Window
 
     private void UsersButton_Click(object sender, RoutedEventArgs e)
         => ContentArea.Content = new UsersView();
+    private void DashboardButton_Click(object sender, RoutedEventArgs e)
+=> ContentArea.Content = new DashboardView();
 
     private void Logout_Click(object sender, RoutedEventArgs e)
     {

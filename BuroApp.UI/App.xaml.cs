@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using BuroApp.Data;
 using Microsoft.EntityFrameworkCore;
+using System.Windows.Markup;
 
 namespace BuroApp.UI;
 
@@ -19,6 +20,17 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        var culture = new System.Globalization.CultureInfo("tr-TR");
+        System.Threading.Thread.CurrentThread.CurrentCulture = culture;
+        System.Threading.Thread.CurrentThread.CurrentUICulture = culture;
+        System.Globalization.CultureInfo.DefaultThreadCurrentCulture = culture;
+        System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = culture;
+
+        FrameworkElement.LanguageProperty.OverrideMetadata(
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(
+                System.Windows.Markup.XmlLanguage.GetLanguage(culture.IetfLanguageTag)));
 
         var cs = Environment.GetEnvironmentVariable("BURO_DB");
         if (string.IsNullOrWhiteSpace(cs))
