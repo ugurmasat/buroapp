@@ -8,4 +8,4 @@ public enum FeeType { Fixed, Percentage }
 public enum InstallmentStatus { Pending, Partial, Paid, Overdue }
 public enum PaymentMethod { Cash, BankTransfer, CreditCard, Check, Other }
 public enum ExpenseType { CourtFee, Notification, ExpertFee, Travel, Other }
-public enum CaseEventType { Hearing, Deadline, Other }
+public enum CaseEventType { Hearing, Discovery, DetentionReview, JudicialControlReview, Other }

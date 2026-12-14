@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
         <DockPanel>
                 <TextBlock DockPanel.Dock="Top"
-                           Text="Yaklaşan Duruşmalar ve Süreler"
+                           Text="Takvim"
                            FontSize="20"
                            FontWeight="Bold"
                            Margin="0,0,0,10"/>
@@ -14,34 +14,112 @@
                           Checked="Filter_Changed"
                           Unchecked="Filter_Changed"/>
 
-                <DataGrid Name="Grid"
-                          AutoGenerateColumns="False"
-                          IsReadOnly="True"
-                          CanUserAddRows="False"
-                          MouseDoubleClick="Grid_MouseDoubleClick">
-                        <DataGrid.Columns>
-                                <DataGridTextColumn Header="Tarih"
-                                                    Binding="{Binding EventDate}"
-                                                    Width="*"/>
-                                <DataGridTextColumn Header="Saat"
-                                                    Binding="{Binding EventTime}"
-                                                    Width="60"/>
-                                <DataGridTextColumn Header="Tür"
-                                                    Binding="{Binding TypeLabel}"
-                                                    Width="80"/>
-                                <DataGridTextColumn Header="Dosya No"
-                                                    Binding="{Binding FileNo}"
-                                                    Width="80"/>
-                                <DataGridTextColumn Header="Konu"
-                                                    Binding="{Binding CaseTitle}"
-                                                    Width="2*"/>
-                                <DataGridTextColumn Header="Başlık"
-                                                    Binding="{Binding Title}"
-                                                    Width="2*"/>
-                                <DataGridCheckBoxColumn Header="Tamamlandı"
-                                                        Binding="{Binding IsCompleted, Mode=OneWay}"
-                                                        Width="80"/>
-                        </DataGrid.Columns>
-                </DataGrid>
+                <Grid>
+                        <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Calendar Grid.Column="0"
+                                  Name="CalendarControl"
+                                  VerticalAlignment="Top"
+                                  SelectedDatesChanged="CalendarControl_SelectedDatesChanged"
+                                  DisplayDateChanged="CalendarControl_DisplayDateChanged"/>
+
+                        <DockPanel Grid.Column="2">
+                                <DockPanel DockPanel.Dock="Top"
+                                           Margin="0,0,0,8">
+                                        <Button DockPanel.Dock="Right"
+                                                Content="Kayıt Ekle"
+                                                Width="100"
+                                                Height="28"
+                                                Click="AddEvent_Click"/>
+                                        <TextBlock Name="SelectedDateText"
+                                                   FontWeight="Bold"
+                                                   FontSize="14"
+                                                   VerticalAlignment="Center"/>
+                                </DockPanel>
+
+                                <TextBlock DockPanel.Dock="Top"
+                                           Text="Seçili Günün Kayıtları"
+                                           FontWeight="Bold"
+                                           Margin="0,0,0,4"/>
+                                <DataGrid Name="DayGrid"
+                                          AutoGenerateColumns="False"
+                                          IsReadOnly="True"
+                                          CanUserAddRows="False"
+                                          MaxHeight="180"
+                                          Margin="0,0,0,15"
+                                          SelectionChanged="DayGrid_SelectionChanged">
+                                        <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Saat"
+                                                                    Binding="{Binding EventTime}"
+                                                                    Width="60"/>
+                                                <DataGridTextColumn Header="Tür"
+                                                                    Binding="{Binding TypeLabel}"
+                                                                    Width="130"/>
+                                                <DataGridTextColumn Header="Dosya No"
+                                                                    Binding="{Binding FileNo}"
+                                                                    Width="80"/>
+                                                <DataGridTextColumn Header="Konu"
+                                                                    Binding="{Binding CaseTitle}"
+                                                                    Width="2*"/>
+                                                <DataGridTextColumn Header="Başlık"
+                                                                    Binding="{Binding Title}"
+                                                                    Width="2*"/>
+                                                <DataGridCheckBoxColumn Header="Tamamlandı"
+                                                                        Binding="{Binding IsCompleted, Mode=OneWay}"
+                                                                        Width="80"/>
+                                        </DataGrid.Columns>
+                                </DataGrid>
+
+                                <StackPanel DockPanel.Dock="Top"
+                                            Orientation="Horizontal"
+                                            Margin="0,0,0,10">
+                                        <Button Name="CompleteButton"
+                                                Content="Tamamlandı/Bekliyor"
+                                                Width="140"
+                                                Height="26"
+                                                Margin="0,0,8,0"
+                                                IsEnabled="False"
+                                                Click="Complete_Click"/>
+                                        <Button Name="DeleteButton"
+                                                Content="Sil"
+                                                Width="70"
+                                                Height="26"
+                                                IsEnabled="False"
+                                                Click="Delete_Click"/>
+                                </StackPanel>
+
+                                <TextBlock DockPanel.Dock="Top"
+                                           Name="MonthLabelText"
+                                           FontWeight="Bold"
+                                           Margin="0,0,0,4"/>
+                                <DataGrid Name="MonthGrid"
+                                          AutoGenerateColumns="False"
+                                          IsReadOnly="True"
+                                          CanUserAddRows="False"
+                                          MouseDoubleClick="MonthGrid_MouseDoubleClick">
+                                        <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Tarih"
+                                                                    Binding="{Binding EventDate}"
+                                                                    Width="*"/>
+                                                <DataGridTextColumn Header="Saat"
+                                                                    Binding="{Binding EventTime}"
+                                                                    Width="60"/>
+                                                <DataGridTextColumn Header="Tür"
+                                                                    Binding="{Binding TypeLabel}"
+                                                                    Width="130"/>
+                                                <DataGridTextColumn Header="Dosya No"
+                                                                    Binding="{Binding FileNo}"
+                                                                    Width="80"/>
+                                                <DataGridTextColumn Header="Başlık"
+                                                                    Binding="{Binding Title}"
+                                                                    Width="2*"/>
+                                        </DataGrid.Columns>
+                                </DataGrid>
+                        </DockPanel>
+                </Grid>
         </DockPanel>
 </UserControl>

@@ -77,7 +77,9 @@ public static class Labels
         CaseEventType ce => ce switch
         {
             CaseEventType.Hearing => "Duruşma",
-            CaseEventType.Deadline => "Süre",
+            CaseEventType.Discovery => "Keşif",
+            CaseEventType.DetentionReview => "Tutukluluk İncelemesi",
+            CaseEventType.JudicialControlReview => "Adli Kontrol İncelemesi",
             CaseEventType.Other => "Diğer",
             _ => ce.ToString()
         },
