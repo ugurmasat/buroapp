@@ -2,6 +2,7 @@ using BuroApp.Core.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
+
 namespace BuroApp.Data;
 
 public class BuroDbContext : DbContext
@@ -16,6 +17,9 @@ public class BuroDbContext : DbContext
     public DbSet<Installment> Installments => Set<Installment>();
     public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<CaseEvent> CaseEvents => Set<CaseEvent>();
+    public DbSet<CaseDocument> CaseDocuments => Set<CaseDocument>();
+
+
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -101,6 +105,15 @@ public class BuroDbContext : DbContext
     e.HasOne(x => x.CreatedByUser).WithMany()
         .HasForeignKey(x => x.CreatedByUserId).OnDelete(DeleteBehavior.Restrict);
 });
+        b.Entity<CaseDocument>(e =>
+        {
+            e.Property(x => x.FileName).HasMaxLength(255).IsRequired();
+            e.Property(x => x.StoredPath).HasMaxLength(500).IsRequired();
+            e.HasOne(x => x.CaseFile).WithMany()
+                .HasForeignKey(x => x.CaseFileId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.UploadedByUser).WithMany()
+                .HasForeignKey(x => x.UploadedByUserId).OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }
 

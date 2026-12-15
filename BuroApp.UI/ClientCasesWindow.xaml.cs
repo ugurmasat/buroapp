@@ -79,4 +79,9 @@ public partial class ClientCasesWindow : Window
         if (Grid.SelectedItem is not CaseFile c) { MessageBox.Show("Önce bir dosya seçin."); return; }
         new CaseEventsWindow(c.Id) { Owner = this }.ShowDialog();
     }
+    private void Documents_Click(object sender, RoutedEventArgs e)
+    {
+        if (Grid.SelectedItem is not CaseFile c) { MessageBox.Show("Önce bir dosya seçin."); return; }
+        new CaseDocumentsWindow(c.Id, c.FileNo) { Owner = this }.ShowDialog();
+    }
 }

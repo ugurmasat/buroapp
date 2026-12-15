@@ -2,12 +2,13 @@
 using BuroApp.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Windows.Markup;
+using System.IO;
 
 namespace BuroApp.UI;
 
 public partial class App : Application
 {
-    public static string ConnectionString { get; private set; } = "";
+    public static string ConnectionString { get; private set; } = ""; public static string DocumentsRoot { get; } = @"C:\BuroApp\Documents";
     public static BuroApp.Core.Entities.AppUser? CurrentUser { get; set; }
 
     public static BuroDbContext CreateDb()
@@ -40,6 +41,7 @@ public partial class App : Application
             return;
         }
         ConnectionString = cs;
+        Directory.CreateDirectory(DocumentsRoot);
 
         new LoginWindow().Show();
     }
