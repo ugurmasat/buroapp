@@ -12,7 +12,7 @@ public partial class ClientsView : UserControl
     {
         InitializeComponent();
         LedgerButton.Visibility = Permissions.CanViewAccounting(App.CurrentUser!.Role) ? Visibility.Visible : Visibility.Collapsed;
-    Loaded += async (_, _) => await LoadAsync();
+        Loaded += async (_, _) => await LoadAsync();
     }
 
     private async Task LoadAsync()
@@ -51,13 +51,43 @@ public partial class ClientsView : UserControl
         if (new ClientEditWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog() == true)
             await LoadAsync();
     }
+
     private void Ledger_Click(object sender, RoutedEventArgs e)
-{
-    if (Grid.SelectedItem is not Client c)
     {
-        MessageBox.Show("Önce bir müvekkil seçin.");
-        return;
+        if (Grid.SelectedItem is not Client c)
+        {
+            MessageBox.Show("Önce bir müvekkil seçin.");
+            return;
+        }
+        new ClientLedgerWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog();
     }
-    new ClientLedgerWindow(c.Id) { Owner = Window.GetWindow(this) }.ShowDialog();
-}
+
+    private async void Deactivate_Click(object sender, RoutedEventArgs e)
+    {
+        if (Grid.SelectedItem is not Client c) return;
+
+        if (App.CurrentUser!.Role != UserRole.PartnerLawyer)
+        {
+            MessageBox.Show("Bu işlem için yetkiniz yok.");
+            return;
+        }
+
+        if (MessageBox.Show($"{c.FullName} pasifleştirilsin mi?\n\nGeçmiş kayıtları etkilenmez.\nYeni dosya açarken müvekkil listesinde görünmez.",
+    "Onay", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+
+        try
+        {
+            using var db = App.CreateDb();
+            var entity = await db.Clients.FindAsync(c.Id);
+            if (entity == null) return;
+            entity.IsActive = false;
+            entity.UpdatedAt = DateTime.UtcNow;
+            await db.SaveChangesAsync();
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("İşlem başarısız: " + ex.Message);
+        }
+    }
 }

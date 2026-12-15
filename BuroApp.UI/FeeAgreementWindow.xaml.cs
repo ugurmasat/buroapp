@@ -98,10 +98,7 @@ public partial class FeeAgreementWindow : Window
                 .Where(p => p.InstallmentId == inst.Id)
                 .SumAsync(p => (decimal?)p.Amount) ?? 0;
 
-            inst.Status = paid >= inst.Amount ? InstallmentStatus.Paid
-                : paid > 0 ? InstallmentStatus.Partial
-                : inst.DueDate < DateOnly.FromDateTime(DateTime.Today) ? InstallmentStatus.Overdue
-                : InstallmentStatus.Pending;
+            inst.Status = InstallmentCalculator.DetermineStatus(inst.Amount, paid, inst.DueDate, DateOnly.FromDateTime(DateTime.Today));
         }
         await _db.SaveChangesAsync();
 
