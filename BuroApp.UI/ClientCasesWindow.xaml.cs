@@ -15,9 +15,16 @@ public partial class ClientCasesWindow : Window
         _clientId = clientId;
         ClientNameText.Text = clientName;
 
+
         var visible = Permissions.CanViewAccounting(App.CurrentUser!.Role) ? Visibility.Visible : Visibility.Collapsed;
         FeeButton.Visibility = visible;
         ExpenseButton.Visibility = visible;
+
+
+        var canEditCases = Permissions.CanEditCases(App.CurrentUser!.Role);
+        NewButton.Visibility = canEditCases ? Visibility.Visible : Visibility.Collapsed;
+
+
 
         Loaded += async (_, _) => await LoadAsync();
     }
