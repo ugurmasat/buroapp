@@ -17,16 +17,82 @@
                 <Grid>
                         <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="20"/>
-                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="25"/>
+                                <ColumnDefinition Width="*"
+                                                  MinWidth="420"/>
                         </Grid.ColumnDefinitions>
 
-                        <Calendar Grid.Column="0"
-                                  Name="CalendarControl"
-                                  VerticalAlignment="Top"
-                                  SelectedDatesChanged="CalendarControl_SelectedDatesChanged"
-                                  DisplayDateChanged="CalendarControl_DisplayDateChanged"/>
+                        <!-- Sol: özel ay görünümü -->
+                        <StackPanel Grid.Column="0">
+                                <DockPanel Margin="0,0,0,8">
+                                        <Button DockPanel.Dock="Left"
+                                                Content="◀"
+                                                Width="30"
+                                                Height="28"
+                                                Click="PrevMonth_Click"/>
+                                        <Button DockPanel.Dock="Right"
+                                                Content="▶"
+                                                Width="30"
+                                                Height="28"
+                                                Click="NextMonth_Click"/>
+                                        <TextBlock Name="MonthYearText"
+                                                   FontWeight="Bold"
+                                                   FontSize="15"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <Button Content="Bugün"
+                                        Height="26"
+                                        Margin="0,0,0,8"
+                                        Click="Today_Click"/>
 
+                                <UniformGrid Columns="7"
+                                             Width="490">
+                                        <TextBlock Text="Pzt"
+                                                   HorizontalAlignment="Center"
+                                                   FontWeight="Bold"
+                                                   FontSize="11"
+                                                   Foreground="Gray"/>
+                                        <TextBlock Text="Sal"
+                                                   HorizontalAlignment="Center"
+                                                   FontWeight="Bold"
+                                                   FontSize="11"
+                                                   Foreground="Gray"/>
+                                        <TextBlock Text="Çar"
+                                                   HorizontalAlignment="Center"
+                                                   FontWeight="Bold"
+                                                   FontSize="11"
+                                                   Foreground="Gray"/>
+                                        <TextBlock Text="Per"
+                                                   HorizontalAlignment="Center"
+                                                   FontWeight="Bold"
+                                                   FontSize="11"
+                                                   Foreground="Gray"/>
+                                        <TextBlock Text="Cum"
+                                                   HorizontalAlignment="Center"
+                                                   FontWeight="Bold"
+                                                   FontSize="11"
+                                                   Foreground="Gray"/>
+                                        <TextBlock Text="Cmt"
+                                                   HorizontalAlignment="Center"
+                                                   FontWeight="Bold"
+                                                   FontSize="11"
+                                                   Foreground="Gray"/>
+                                        <TextBlock Text="Paz"
+                                                   HorizontalAlignment="Center"
+                                                   FontWeight="Bold"
+                                                   FontSize="11"
+                                                   Foreground="Gray"/>
+                                </UniformGrid>
+
+                                <UniformGrid Name="DaysGrid"
+                                             Columns="7"
+                                             Rows="6"
+                                             Width="490"
+                                             Height="330"/>
+                        </StackPanel>
+
+                        <!-- Sağ: seçili günün kayıtları -->
                         <DockPanel Grid.Column="2">
                                 <DockPanel DockPanel.Dock="Top"
                                            Margin="0,0,0,8">
@@ -45,41 +111,12 @@
                                            Text="Seçili Günün Kayıtları"
                                            FontWeight="Bold"
                                            Margin="0,0,0,4"/>
-                                <DataGrid Name="DayGrid"
-                                          AutoGenerateColumns="False"
-                                          IsReadOnly="True"
-                                          CanUserAddRows="False"
-                                          MaxHeight="180"
-                                          Margin="0,0,0,15"
-                                          SelectionChanged="DayGrid_SelectionChanged">
-                                        <DataGrid.Columns>
-                                                <DataGridTextColumn Header="Saat"
-                                                                    Binding="{Binding EventTime}"
-                                                                    Width="60"/>
-                                                <DataGridTextColumn Header="Tür"
-                                                                    Binding="{Binding TypeLabel}"
-                                                                    Width="130"/>
-                                                <DataGridTextColumn Header="Dosya No"
-                                                                    Binding="{Binding FileNo}"
-                                                                    Width="80"/>
-                                                <DataGridTextColumn Header="Konu"
-                                                                    Binding="{Binding CaseTitle}"
-                                                                    Width="2*"/>
-                                                <DataGridTextColumn Header="Başlık"
-                                                                    Binding="{Binding Title}"
-                                                                    Width="2*"/>
-                                                <DataGridCheckBoxColumn Header="Tamamlandı"
-                                                                        Binding="{Binding IsCompleted, Mode=OneWay}"
-                                                                        Width="80"/>
-                                        </DataGrid.Columns>
-                                </DataGrid>
-
-                                <StackPanel DockPanel.Dock="Top"
+                                <StackPanel DockPanel.Dock="Bottom"
                                             Orientation="Horizontal"
-                                            Margin="0,0,0,10">
+                                            Margin="0,8,0,0">
                                         <Button Name="CompleteButton"
                                                 Content="Tamamlandı/Bekliyor"
-                                                Width="140"
+                                                Width="150"
                                                 Height="26"
                                                 Margin="0,0,8,0"
                                                 IsEnabled="False"
@@ -91,32 +128,37 @@
                                                 IsEnabled="False"
                                                 Click="Delete_Click"/>
                                 </StackPanel>
-
-                                <TextBlock DockPanel.Dock="Top"
-                                           Name="MonthLabelText"
-                                           FontWeight="Bold"
-                                           Margin="0,0,0,4"/>
-                                <DataGrid Name="MonthGrid"
+                                <DataGrid Name="DayGrid"
                                           AutoGenerateColumns="False"
                                           IsReadOnly="True"
                                           CanUserAddRows="False"
-                                          MouseDoubleClick="MonthGrid_MouseDoubleClick">
+                                          SelectionChanged="DayGrid_SelectionChanged"
+                                          HorizontalScrollBarVisibility="Auto"
+                                          ColumnWidth="*">
                                         <DataGrid.Columns>
-                                                <DataGridTextColumn Header="Tarih"
-                                                                    Binding="{Binding EventDate}"
-                                                                    Width="*"/>
                                                 <DataGridTextColumn Header="Saat"
                                                                     Binding="{Binding EventTime}"
                                                                     Width="60"/>
                                                 <DataGridTextColumn Header="Tür"
                                                                     Binding="{Binding TypeLabel}"
-                                                                    Width="130"/>
+                                                                    Width="Auto"
+                                                                    MinWidth="110"/>
                                                 <DataGridTextColumn Header="Dosya No"
                                                                     Binding="{Binding FileNo}"
-                                                                    Width="80"/>
+                                                                    Width="Auto"
+                                                                    MinWidth="80"/>
+                                                <DataGridTextColumn Header="Konu"
+                                                                    Binding="{Binding CaseTitle}"
+                                                                    Width="*"
+                                                                    MinWidth="120"/>
                                                 <DataGridTextColumn Header="Başlık"
                                                                     Binding="{Binding Title}"
-                                                                    Width="2*"/>
+                                                                    Width="*"
+                                                                    MinWidth="120"/>
+                                                <DataGridCheckBoxColumn Header="Tamamlandı"
+                                                                        Binding="{Binding IsCompleted, Mode=OneWay}"
+                                                                        Width="Auto"
+                                                                        MinWidth="80"/>
                                         </DataGrid.Columns>
                                 </DataGrid>
                         </DockPanel>
