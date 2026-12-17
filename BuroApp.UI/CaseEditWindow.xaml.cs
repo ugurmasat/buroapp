@@ -10,6 +10,8 @@ public partial class CaseEditWindow : Window
     private readonly int? _id;
     private readonly int? _presetClientId;
 
+    public int? CreatedCaseId { get; private set; }
+
     public CaseEditWindow(int? id, int? presetClientId = null)
     {
         InitializeComponent();
@@ -116,6 +118,7 @@ public partial class CaseEditWindow : Window
                 c.IsConfidential = ConfidentialBox.IsChecked == true;
 
                 await db.SaveChangesAsync();
+                if (_id == null) CreatedCaseId = c.Id;
                 DialogResult = true;
                 return;
             }

@@ -18,6 +18,8 @@ public class BuroDbContext : DbContext
     public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<CaseEvent> CaseEvents => Set<CaseEvent>();
     public DbSet<CaseDocument> CaseDocuments => Set<CaseDocument>();
+    public DbSet<CaseFileLink> CaseFileLinks => Set<CaseFileLink>();
+
 
 
 
@@ -114,6 +116,15 @@ public class BuroDbContext : DbContext
             e.HasOne(x => x.UploadedByUser).WithMany()
                 .HasForeignKey(x => x.UploadedByUserId).OnDelete(DeleteBehavior.Restrict);
         });
+        b.Entity<CaseFileLink>(e =>
+{
+    e.Property(x => x.Note).HasMaxLength(500);
+    e.HasOne(x => x.CaseFile).WithMany()
+        .HasForeignKey(x => x.CaseFileId).OnDelete(DeleteBehavior.Restrict);
+    e.HasOne(x => x.LinkedCaseFile).WithMany()
+        .HasForeignKey(x => x.LinkedCaseFileId).OnDelete(DeleteBehavior.Restrict);
+    e.HasIndex(x => new { x.CaseFileId, x.LinkedCaseFileId }).IsUnique();
+});
     }
 }
 

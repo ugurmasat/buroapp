@@ -91,4 +91,10 @@ public partial class ClientCasesWindow : Window
         if (Grid.SelectedItem is not CaseFile c) { MessageBox.Show("Önce bir dosya seçin."); return; }
         new CaseDocumentsWindow(c.Id, c.FileNo) { Owner = this }.ShowDialog();
     }
+    private async void Links_Click(object sender, RoutedEventArgs e)
+    {
+        if (Grid.SelectedItem is not CaseFile c) { MessageBox.Show("Önce bir dosya seçin."); return; }
+        new CaseLinksWindow(c.Id) { Owner = this }.ShowDialog();
+        await LoadAsync();
+    }
 }

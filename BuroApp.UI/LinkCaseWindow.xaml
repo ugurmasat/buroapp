@@ -1,0 +1,47 @@
+<Window x:Class="BuroApp.UI.LinkCaseWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Mevcut Dosyayla İlişkilendir"
+        Height="420"
+        Width="460"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+    <StackPanel Margin="20">
+        <TextBlock Text="Dosya Ara (no, konu veya müvekkil adı)"/>
+        <TextBox Name="SearchBox"
+                Margin="0,2,0,8"
+                TextChanged="SearchBox_TextChanged"/>
+
+        <TextBlock Text="Dosya *"/>
+        <ComboBox Name="CaseBox"
+                Margin="0,2,0,8"
+                DisplayMemberPath="Display"
+                SelectedValuePath="Id"/>
+
+        <TextBlock Text="İlişki Notu (opsiyonel)"/>
+        <TextBox Name="NoteBox"
+                Height="50"
+                TextWrapping="Wrap"
+                AcceptsReturn="True"
+                Margin="0,2,0,8"/>
+
+        <TextBlock Name="ErrorText"
+                Foreground="Red"
+                TextWrapping="Wrap"
+                Margin="0,0,0,8"/>
+
+        <StackPanel Orientation="Horizontal"
+                HorizontalAlignment="Right">
+            <Button Content="İptal"
+                    Width="80"
+                    Height="30"
+                    Margin="0,0,10,0"
+                    IsCancel="True"/>
+            <Button Content="İlişkilendir"
+                    Width="100"
+                    Height="30"
+                    IsDefault="True"
+                    Click="Save_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

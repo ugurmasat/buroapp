@@ -65,6 +65,13 @@
                                 Height="30"
                                 Margin="10,0,0,0"
                                 Click="Documents_Click"/>
+                        <Button DockPanel.Dock="Right"
+                                Name="LinksButton"
+                                Content="İlişkili Dosyalar"
+                                Width="120"
+                                Height="30"
+                                Margin="10,0,0,0"
+                                Click="Links_Click"/>
                         <CheckBox Name="IncludeClosedBox"
                                   Content="Kapalı/arşiv dahil"
                                   VerticalAlignment="Center"
